@@ -15,7 +15,6 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             background-color: #f0f2f5;
             color: #333;
-            line-height: 1.6;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -25,44 +24,34 @@
 
         h1 {
             color: #1a73e8;
-            margin: 10px 0;
-            font-size: 1.5rem;
+            margin: 8px 0;
+            font-size: 1.4rem;
             text-align: center;
-        }
-
-        .subtitle {
-            color: #666;
-            margin-bottom: 15px;
-            font-size: 0.85rem;
-            text-align: center;
-            max-width: 500px;
         }
 
         .game-container {
             width: 100%;
-            max-width: 520px;
+            max-width: 460px;
             display: flex;
             flex-direction: column;
-            gap: 15px;
+            gap: 10px;
         }
 
+        /* 棋盘 */
         .board-wrapper {
             width: 100%;
             aspect-ratio: 1 / 1;
-            max-width: 90vw;
-            margin: 0 auto;
             border: 3px solid #1a73e8;
             border-radius: 8px;
             overflow: hidden;
             background: #fff;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
 
         table {
             width: 100%;
             height: 100%;
             border-collapse: collapse;
-            border: none;
         }
 
         td {
@@ -71,7 +60,7 @@
             border: 1px solid #ccc;
             text-align: center;
             vertical-align: middle;
-            font-size: 5.5vmin;
+            font-size: 5vmin;
             font-weight: bold;
             cursor: pointer;
             position: relative;
@@ -123,48 +112,61 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 2.5vmin;
+            font-size: 2.2vmin;
             color: #888;
             line-height: 1;
             pointer-events: none;
         }
 
+        /* 控制面板 */
         .control-panel {
             background: #fff;
-            padding: 15px;
+            padding: 12px;
             border-radius: 12px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.08);
             display: flex;
             flex-direction: column;
-            gap: 15px;
+            gap: 10px;
         }
 
         .panel-section {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 6px;
         }
 
         .panel-title {
             font-weight: bold;
             color: #444;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             border-left: 4px solid #1a73e8;
             padding-left: 8px;
         }
 
+        /* 笔记模式 */
+        .notes-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: #5f6368;
+            cursor: pointer;
+            padding: 6px 0;
+        }
+
+        /* 数字键盘 */
         .number-pad {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
-            gap: 8px;
+            gap: 6px;
         }
 
         .num-btn, .ctrl-btn {
-            padding: 12px 0;
+            padding: 10px 0;
             border: 1px solid #ddd;
             background: #fff;
             border-radius: 8px;
-            font-size: 1.1rem;
+            font-size: 1rem;
             cursor: pointer;
             transition: all 0.2s;
             text-align: center;
@@ -185,22 +187,23 @@
             background: #3c4043;
         }
 
+        /* 底部操作按钮 */
         .bottom-controls {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 6px;
             justify-content: center;
             align-items: center;
         }
 
         select, button.action-btn {
-            padding: 10px 15px;
+            padding: 8px 12px;
             border-radius: 8px;
             border: 1px solid #dadce0;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             cursor: pointer;
             outline: none;
-            height: 44px;
+            height: 40px;
         }
 
         button.action-btn {
@@ -208,7 +211,7 @@
             color: white;
             border: none;
             font-weight: 500;
-            min-width: 72px;
+            min-width: 64px;
         }
 
         button.action-btn:hover {
@@ -228,31 +231,22 @@
             background: #ea4335;
         }
 
-        .notes-toggle {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.9rem;
-            color: #5f6368;
-            cursor: pointer;
-            padding: 8px 0;
-        }
-
+        /* 状态提示 - 放在控制面板内部，靠近按钮 */
         #status {
-            margin-top: 10px;
-            padding: 10px;
+            padding: 8px;
             background: #e8f0fe;
             border-radius: 8px;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             text-align: center;
-            min-height: 42px;
+            min-height: 36px;
             word-break: break-all;
             color: #174ea6;
+            margin-top: 4px;
         }
 
         .footer-tip {
-            margin-top: 20px;
-            font-size: 0.75rem;
+            margin-top: 10px;
+            font-size: 0.7rem;
             color: #999;
             text-align: center;
         }
@@ -260,8 +254,7 @@
 </head>
 <body>
 
-    <h1>数独小游戏 (手机版)</h1>
-    <p class="subtitle">选择难度，开始挑战！点击格子后，使用下方数字板输入数字</p>
+    <h1>数独小游戏</h1>
 
     <div class="game-container">
         <div class="board-wrapper">
@@ -271,13 +264,13 @@
         </div>
 
         <div class="control-panel">
-            <div class="panel-section">
-                <div class="notes-toggle" id="notesToggle">
-                    <span id="notesIcon">📝</span>
-                    <span>笔记模式 (<span id="modeText">关闭</span>)</span>
-                </div>
+            <!-- 笔记模式 -->
+            <div class="notes-toggle" id="notesToggle">
+                <span id="notesIcon">📝</span>
+                <span>笔记模式 (<span id="modeText">关闭</span>)</span>
             </div>
 
+            <!-- 数字键盘 -->
             <div class="panel-section">
                 <div class="panel-title">数字输入</div>
                 <div class="number-pad">
@@ -294,6 +287,7 @@
                 </div>
             </div>
 
+            <!-- 游戏操作按钮 -->
             <div class="bottom-controls">
                 <select id="difficulty">
                     <option value="easy">简单</option>
@@ -305,11 +299,13 @@
                 <button class="action-btn check-btn" id="checkBtn">检查</button>
                 <button class="action-btn show-answer-btn" id="answerBtn">答案</button>
             </div>
-        </div>
-    </div>
 
-    <div id="status">准备就绪，点击「新游戏」开始挑战！</div>
-    <div class="footer-tip">提示：支持键盘数字键(1-9)和方向键移动</div>
+            <!-- 状态提示 - 放在控制面板最下方 -->
+            <div id="status">准备就绪，点击「新游戏」开始挑战！</div>
+        </div>
+
+        <div class="footer-tip">提示：支持键盘数字键(1-9)和方向键移动</div>
+    </div>
 
     <script>
         (function() {
@@ -320,7 +316,7 @@
                 solution: [],
                 initial: [],
                 notes: [],
-                selected: null,       // 存储当前选中的 {row, col}
+                selected: null,       // {row, col}
                 isNotesMode: false,
 
                 init() {
@@ -384,7 +380,7 @@
                     }
                 },
 
-                // ---------- 修复后的 renderBoard ----------
+                // 渲染棋盘
                 renderBoard() {
                     const boardEl = document.getElementById('board');
                     boardEl.innerHTML = '';
@@ -420,14 +416,14 @@
                     }
                 },
 
-                // ---------- 修复后的 selectCell ----------
+                // 选中格子
                 selectCell(row, col) {
                     if (this.initial[row][col]) {
                         this.updateStatus("这是初始数字，不能修改。");
                         return;
                     }
                     this.selected = { row, col };
-                    this.renderBoard();           // 重新渲染，高亮选中格子
+                    this.renderBoard();
                     this.validateConflicts(row, col);
                     this.updateStatus(`已选择第${row+1}行第${col+1}列`);
                 },
@@ -491,7 +487,7 @@
                             noteSet.add(num);
                         }
                         this.renderBoard();
-                        this.selectCell(row, col); // 重新选中
+                        this.selectCell(row, col);
                     } else {
                         this.board[row][col] = num;
                         this.notes[row][col].clear();
@@ -530,7 +526,7 @@
                     }
                 },
 
-                // ---------- 修复后的 giveHint ----------
+                // 提示
                 giveHint() {
                     if (!this.selected) {
                         this.updateStatus("请先点击选择一个空格子！");
@@ -551,14 +547,13 @@
                     this.notes[row][col].clear();
 
                     this.renderBoard();
-                    this.selectCell(row, col); // 保持选中
+                    this.selectCell(row, col);
 
                     this.updateStatus(`提示：第${row+1}行第${col+1}列应该填入 ${correctNumber}`);
                 },
 
-                // ---------- 修复后的 checkSolution ----------
+                // 检查 - 只检查已填数字的冲突
                 checkSolution() {
-                    // 只检查已填数字是否有冲突，忽略空格
                     let hasConflict = false;
                     document.querySelectorAll('.conflict').forEach(el => el.classList.remove('conflict'));
 
@@ -607,7 +602,6 @@
                     if (hasConflict) {
                         this.updateStatus("发现冲突！红色标记的格子有重复数字。");
                     } else {
-                        // 检查是否全部填完且正确
                         let allFilled = true;
                         for (let r = 0; r < 9; r++) {
                             for (let c = 0; c < 9; c++) {
