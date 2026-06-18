@@ -9,12 +9,12 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+            touch-action: manipulation;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: #f0f2f5;
-            color: #333;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -23,148 +23,102 @@
         }
 
         h1 {
-            color: #1a73e8;
-            margin: 8px 0;
-            font-size: 1.3rem;
-            text-align: center;
-        }
-
-        .game-container {
-            width: 100%;
-            max-width: 420px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        /* 棋盘 */
-        .board-wrapper {
-            width: 100%;
-            aspect-ratio: 1 / 1;
-            border: 3px solid #1a73e8;
-            border-radius: 8px;
-            overflow: hidden;
-            background: #fff;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-        }
-
-        table {
-            width: 100%;
-            height: 100%;
-            border-collapse: collapse;
-        }
-
-        td {
-            width: 11.11%;
-            height: 11.11%;
-            border: 1px solid #ccc;
-            text-align: center;
-            vertical-align: middle;
-            font-size: 4.8vmin;
-            font-weight: bold;
-            cursor: pointer;
-            position: relative;
-            transition: background-color 0.2s;
+            font-size: 1.2rem;
             color: #333;
+            margin-bottom: 5px;
+            text-align: center;
         }
 
-        tr:nth-child(3n) td {
-            border-bottom: 2px solid #333;
-        }
-        td:nth-child(3n) {
-            border-right: 2px solid #333;
-        }
-
-        .fixed {
-            color: #555;
-            font-weight: bold;
-            background-color: #f8f9fa !important;
+        .subtitle {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 10px;
         }
 
-        .selected {
-            background-color: #d2e3fc !important;
-            border: 2px solid #1a73e8;
-            z-index: 1;
+        /* 棋盘区域 */
+        .board-container {
+            position: relative;
+            margin-bottom: 2px;
         }
 
-        .conflict {
-            background-color: #fce8e6 !important;
-            color: #c5221f;
+        .board {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 1px;
+            border: 2px solid #333;
+            background-color: #333;
+            width: 88vmin;
+            max-width: 350px;
+            aspect-ratio: 1 / 1;
         }
 
-        .hint-cell {
-            background-color: #e6f4ea !important;
-            animation: pulse 0.5s ease;
-        }
-
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
-        }
-
-        .note {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
+        .cell {
+            background-color: white;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 2vmin;
-            color: #888;
-            line-height: 1;
-            pointer-events: none;
-        }
-
-        /* 提示按钮（居中） */
-        .hint-center {
-            text-align: center;
-            margin: 6px 0;
-        }
-
-        .hint-btn {
-            padding: 10px 30px;
-            font-size: 1rem;
-            background-color: #fbbc04;
-            color: #333;
-            border: none;
-            border-radius: 20px;
-            font-weight: bold;
+            font-size: 1.2rem;
             cursor: pointer;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            user-select: none;
+            position: relative;
         }
 
-        .hint-btn:active {
-            transform: scale(0.98);
+        .cell.initial {
+            font-weight: bold;
+            color: #000;
         }
 
-        /* 控制面板 */
-        .control-panel {
-            background: #fff;
-            padding: 10px 12px;
-            border-radius: 12px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        .cell.selected {
+            background-color: #b3d9ff;
+        }
+
+        .cell.error {
+            background-color: #ffcccc;
+        }
+
+        /* 错误提示横幅：紧贴棋盘下方，居中显示 */
+        .status-message {
+            width: 88vmin;
+            max-width: 350px;
+            padding: 8px 10px;
+            margin: 4px auto 8px auto;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #d9534f;
+            font-weight: bold;
+            display: none; /* 默认隐藏，JS控制显示 */
+            background: #fff3f3;
+            border-radius: 6px;
+            border-left: 4px solid #d9534f;
+        }
+
+        /* 输入控制区 */
+        .controls-container {
+            width: 88vmin;
+            max-width: 350px;
             display: flex;
             flex-direction: column;
             gap: 8px;
         }
 
-        /* 笔记模式行（替代原来的“数字输入”） */
         .notes-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
             font-size: 0.9rem;
             color: #555;
+            background: #fff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
 
+        /* 开关样式 */
         .switch {
             position: relative;
             display: inline-block;
-            width: 36px;
-            height: 20px;
+            width: 38px;
+            height: 22px;
         }
 
         .switch input {
@@ -181,8 +135,8 @@
             right: 0;
             bottom: 0;
             background-color: #ccc;
-            transition: .3s;
-            border-radius: 20px;
+            transition: .4s;
+            border-radius: 22px;
         }
 
         .slider:before {
@@ -190,15 +144,15 @@
             content: "";
             height: 16px;
             width: 16px;
-            left: 2px;
-            bottom: 2px;
+            left: 3px;
+            bottom: 3px;
             background-color: white;
-            transition: .3s;
+            transition: .4s;
             border-radius: 50%;
         }
 
         input:checked + .slider {
-            background-color: #1a73e8;
+            background-color: #2196F3;
         }
 
         input:checked + .slider:before {
@@ -210,604 +164,379 @@
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             gap: 6px;
-        }
-
-        .num-btn, .ctrl-btn {
-            padding: 10px 0;
-            border: 1px solid #ddd;
+            padding: 10px;
             background: #fff;
             border-radius: 8px;
-            font-size: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .num-btn {
+            padding: 12px 0;
+            font-size: 1.1rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background-color: white;
             cursor: pointer;
-            transition: all 0.2s;
-            text-align: center;
-            -webkit-tap-highlight-color: transparent;
+            transition: background 0.2s;
         }
 
-        .num-btn:hover, .ctrl-btn:hover {
-            background: #f1f3f4;
+        .num-btn:hover {
+            background-color: #f0f0f0;
         }
 
-        .delete-btn {
-            background: #5f6368;
-            color: white;
-            border: none;
+        .num-btn.delete {
+            background-color: #e0e0e0;
+            font-weight: bold;
         }
 
-        .delete-btn:hover {
-            background: #3c4043;
-        }
-
-        /* 底部操作按钮 */
+        /* 底部按钮栏 */
         .bottom-controls {
             display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            justify-content: center;
-            align-items: center;
+            gap: 8px;
+            margin-top: 5px;
         }
 
-        select, button.action-btn {
-            padding: 8px 10px;
-            border-radius: 8px;
-            border: 1px solid #dadce0;
-            font-size: 0.85rem;
-            cursor: pointer;
-            outline: none;
-            height: 38px;
-        }
-
-        button.action-btn {
-            background: #1a73e8;
-            color: white;
+        .btn {
+            flex: 1;
+            padding: 10px;
+            font-size: 0.9rem;
             border: none;
-            font-weight: 500;
-            min-width: 62px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
         }
 
-        button.action-btn:hover {
-            background: #1557b0;
-        }
-        
-        button.check-btn {
-            background: #34a853;
-        }
+        .btn-primary { background-color: #007bff; }
+        .btn-warning { background-color: #ffc107; color: #333; }
+        .btn-danger { background-color: #dc3545; }
+        .btn-info { background-color: #17a2b8; }
 
-        button.show-answer-btn {
-            background: #ea4335;
-        }
-
-        /* 状态提示 */
-        #status {
-            padding: 6px;
-            background: #e8f0fe;
-            border-radius: 8px;
+        .difficulty-select {
+            display: flex;
+            align-items: center;
+            gap: 5px;
             font-size: 0.85rem;
-            text-align: center;
-            min-height: 32px;
-            word-break: break-all;
-            color: #174ea6;
-            margin-top: 4px;
-        }
-
-        .footer-tip {
-            margin-top: 8px;
-            font-size: 0.7rem;
-            color: #999;
-            text-align: center;
+            color: #555;
+            background: #fff;
+            padding: 8px;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
     </style>
 </head>
 <body>
 
-    <h1>数独小游戏</h1>
+    <h1>数独小游戏 (手机版)</h1>
+    <div class="subtitle">chyling10.github.io</div>
 
-    <div class="game-container">
-        <div class="board-wrapper">
-            <table id="board">
-                <!-- 棋盘由JavaScript动态生成 -->
-            </table>
+    <div class="board-container">
+        <div class="board" id="board"></div>
+        <!-- 错误提示横幅：位于棋盘正下方 -->
+        <div class="status-message" id="status"></div>
+    </div>
+
+    <div class="controls-container">
+        <!-- 笔记模式开关：位于数字键盘上方 -->
+        <div class="notes-row">
+            <span>📝 笔记模式</span>
+            <label class="switch">
+                <input type="checkbox" id="notesToggle">
+                <span class="slider"></span>
+            </label>
         </div>
 
-        <!-- 提示按钮（居中） -->
-        <div class="hint-center">
-            <button class="hint-btn" id="hintBtn">提示</button>
+        <!-- 数字键盘 -->
+        <div class="number-pad">
+            <button class="num-btn" data-num="1">1</button>
+            <button class="num-btn" data-num="2">2</button>
+            <button class="num-btn" data-num="3">3</button>
+            <button class="num-btn" data-num="4">4</button>
+            <button class="num-btn" data-num="5">5</button>
+            <button class="num-btn" data-num="6">6</button>
+            <button class="num-btn" data-num="7">7</button>
+            <button class="num-btn" data-num="8">8</button>
+            <button class="num-btn" data-num="9">9</button>
+            <button class="num-btn delete" id="deleteBtn">删除</button>
         </div>
 
-        <div class="control-panel">
-            <!-- 笔记模式行（替代原来的“数字输入”） -->
-            <div class="notes-row">
-                <span>笔记模式</span>
-                <label class="switch">
-                    <input type="checkbox" id="notesToggle">
-                    <span class="slider"></span>
-                </label>
+        <!-- 底部操作栏 -->
+        <div class="bottom-controls">
+            <div class="difficulty-select">
+                <span>中等</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
             </div>
-
-            <!-- 数字键盘 -->
-            <div class="number-pad">
-                <div class="num-btn" data-num="1">1</div>
-                <div class="num-btn" data-num="2">2</div>
-                <div class="num-btn" data-num="3">3</div>
-                <div class="num-btn" data-num="4">4</div>
-                <div class="num-btn" data-num="5">5</div>
-                <div class="num-btn" data-num="6">6</div>
-                <div class="num-btn" data-num="7">7</div>
-                <div class="num-btn" data-num="8">8</div>
-                <div class="num-btn" data-num="9">9</div>
-                <div class="ctrl-btn delete-btn" id="deleteBtn">删除</div>
-            </div>
-
-            <!-- 游戏操作按钮 -->
-            <div class="bottom-controls">
-                <select id="difficulty">
-                    <option value="easy">简单</option>
-                    <option value="medium" selected>中等</option>
-                    <option value="hard">困难</option>
-                </select>
-                <button class="action-btn" id="newGameBtn">新游戏</button>
-                <button class="action-btn check-btn" id="checkBtn">检查</button>
-                <button class="action-btn show-answer-btn" id="answerBtn">答案</button>
-            </div>
-
-            <!-- 状态提示 -->
-            <div id="status">准备就绪，点击「新游戏」开始挑战！</div>
+            <button class="btn btn-primary" id="newGameBtn">新游戏</button>
+            <button class="btn btn-warning" id="hintBtn">提示</button>
+            <button class="btn btn-info" id="checkBtn">检查</button>
         </div>
-
-        <div class="footer-tip">提示：支持键盘数字键(1-9)和方向键移动</div>
+        <button class="btn btn-danger" id="answerBtn">答案</button>
     </div>
 
     <script>
-        (function() {
-            'use strict';
-
-            const Game = {
-                board: [],
-                solution: [],
-                initial: [],
-                notes: [],
-                selected: null,
-                isNotesMode: false,
-                hintCount: 3,
-
-                init() {
-                    this.createEmptyBoard();
-                    this.generatePuzzle('medium');
-                    this.renderBoard();
-                    this.bindEvents();
-                    this.updateStatus("新游戏已开始！点击格子填入数字。");
-                    this.updateHintButton();
-                },
-
-                createEmptyBoard() {
-                    this.board = Array(9).fill().map(() => Array(9).fill(0));
-                    this.solution = Array(9).fill().map(() => Array(9).fill(0));
-                    this.initial = Array(9).fill().map(() => Array(9).fill(false));
-                    this.notes = Array(9).fill().map(() => Array(9).fill().map(() => new Set()));
-                },
-
-                generatePuzzle(difficulty) {
-                    const puzzles = {
-                        easy: {
-                            puzzle: [
-                                [5,3,0,6,7,8,0,0,0],
-                                [6,0,2,1,0,5,3,0,0],
-                                [0,9,8,3,0,0,0,6,7],
-                                [8,5,0,7,0,1,4,2,0],
-                                [0,2,6,0,5,0,7,9,0],
-                                [0,0,3,0,2,0,8,0,0],
-                                [9,6,1,5,3,7,2,8,4],
-                                [2,8,7,4,1,9,0,3,0],
-                                [3,4,5,2,8,6,1,7,9]
-                            ],
-                            solution: [
-                                [5,3,4,6,7,8,9,1,2],
-                                [6,7,2,1,9,5,3,4,8],
-                                [1,9,8,3,4,2,5,6,7],
-                                [8,5,9,7,6,1,4,2,3],
-                                [4,2,6,8,5,3,7,9,1],
-                                [7,1,3,9,2,4,8,5,6],
-                                [9,6,1,5,3,7,2,8,4],
-                                [2,8,7,4,1,9,6,3,5],
-                                [3,4,5,2,8,6,1,7,9]
-                            ]
-                        },
-                        medium: {
-                            puzzle: [
-                                [0,2,0,6,0,8,0,0,0],
-                                [5,8,0,0,0,9,7,0,0],
-                                [0,0,0,0,4,0,0,0,0],
-                                [3,7,0,0,0,0,5,0,0],
-                                [6,0,0,0,0,0,0,0,4],
-                                [0,0,8,0,0,0,0,1,3],
-                                [0,0,0,0,2,0,0,0,0],
-                                [0,0,9,8,0,0,0,3,6],
-                                [0,0,0,3,0,6,0,9,0]
-                            ],
-                            solution: [
-                                [1,2,3,6,5,8,9,7,4],
-                                [5,8,4,2,1,9,7,6,3],
-                                [9,6,7,1,4,3,8,2,5],
-                                [3,7,2,4,9,1,5,8,6],
-                                [6,1,5,7,3,2,4,9,8],
-                                [4,9,8,5,6,7,2,1,3],
-                                [7,5,1,8,2,4,3,6,9],
-                                [2,4,9,8,5,1,6,3,7],
-                                [8,3,6,9,7,5,1,4,2]
-                            ]
-                        },
-                        hard: {
-                            puzzle: [
-                                [0,0,0,0,0,0,2,0,0],
-                                [0,0,0,0,0,8,0,0,0],
-                                [0,0,0,0,0,0,7,0,5],
-                                [0,0,0,0,0,0,0,0,0],
-                                [0,0,0,0,0,0,0,1,0],
-                                [0,0,0,0,0,0,3,0,0],
-                                [0,0,8,0,0,0,0,0,0],
-                                [0,0,0,0,0,0,0,0,0],
-                                [4,0,0,0,0,0,0,0,0]
-                            ],
-                            solution: [
-                                [1,4,7,3,6,9,2,5,8],
-                                [6,3,2,1,5,8,4,9,7],
-                                [9,8,5,7,2,4,1,6,3],
-                                [2,6,4,8,1,5,9,7,3],
-                                [7,9,3,2,4,6,5,1,8],
-                                [5,1,8,9,7,3,6,4,2],
-                                [3,2,8,6,9,1,4,7,5],
-                                [8,7,6,5,3,2,9,3,1],
-                                [4,3,1,8,6,7,2,8,9]
-                            ]
-                        }
-                    };
-
-                    const data = puzzles[difficulty] || puzzles.medium;
-                    this.board = data.puzzle.map(row => [...row]);
-                    this.solution = data.solution.map(row => [...row]);
-                    for (let r = 0; r < 9; r++) {
-                        for (let c = 0; c < 9; c++) {
-                            this.initial[r][c] = data.puzzle[r][c] !== 0;
-                        }
-                    }
-                    this.notes = Array(9).fill().map(() => Array(9).fill().map(() => new Set()));
-                    this.hintCount = 3;
-                    this.updateHintButton();
-                },
-
-                renderBoard() {
-                    const boardEl = document.getElementById('board');
-                    boardEl.innerHTML = '';
-
-                    for (let r = 0; r < 9; r++) {
-                        const tr = document.createElement('tr');
-                        for (let c = 0; c < 9; c++) {
-                            const td = document.createElement('td');
-                            td.dataset.row = r;
-                            td.dataset.col = c;
-
-                            if (this.initial[r][c]) {
-                                td.textContent = this.board[r][c];
-                                td.classList.add('fixed');
-                            } else if (this.board[r][c] !== 0) {
-                                td.textContent = this.board[r][c];
-                            } else if (this.notes[r][c].size > 0) {
-                                const noteDiv = document.createElement('div');
-                                noteDiv.className = 'note';
-                                const sorted = Array.from(this.notes[r][c]).sort((a,b) => a-b);
-                                noteDiv.textContent = sorted.join('');
-                                td.appendChild(noteDiv);
-                            }
-
-                            if (this.selected && this.selected.row === r && this.selected.col === c) {
-                                td.classList.add('selected');
-                            }
-
-                            tr.appendChild(td);
-                        }
-                        boardEl.appendChild(tr);
-                    }
-                },
-
-                selectCell(row, col) {
-                    if (this.initial[row][col]) {
-                        this.updateStatus("这是初始数字，不能修改。");
-                        return;
-                    }
-                    this.selected = { row, col };
-                    this.renderBoard();
-                    this.validateConflicts(row, col);
-                    this.updateStatus(`已选择第${row+1}行第${col+1}列`);
-                },
-
-                clearSelection() {
-                    this.selected = null;
-                    document.querySelectorAll('.conflict').forEach(el => el.classList.remove('conflict'));
-                    this.renderBoard();
-                },
-
-                validateConflicts(row, col) {
-                    const val = this.board[row][col];
-                    if (val === 0) return;
-
-                    document.querySelectorAll('.conflict').forEach(el => el.classList.remove('conflict'));
-
-                    for (let c = 0; c < 9; c++) {
-                        if (c !== col && this.board[row][c] === val) {
-                            const cell = document.querySelector(`td[data-row="${row}"][data-col="${c}"]`);
-                            if (cell) cell.classList.add('conflict');
-                            const cur = document.querySelector(`td[data-row="${row}"][data-col="${col}"]`);
-                            if (cur) cur.classList.add('conflict');
-                        }
-                    }
-                    for (let r = 0; r < 9; r++) {
-                        if (r !== row && this.board[r][col] === val) {
-                            const cell = document.querySelector(`td[data-row="${r}"][data-col="${col}"]`);
-                            if (cell) cell.classList.add('conflict');
-                            const cur = document.querySelector(`td[data-row="${row}"][data-col="${col}"]`);
-                            if (cur) cur.classList.add('conflict');
-                        }
-                    }
-                    const startRow = Math.floor(row / 3) * 3;
-                    const startCol = Math.floor(col / 3) * 3;
-                    for (let r = startRow; r < startRow + 3; r++) {
-                        for (let c = startCol; c < startCol + 3; c++) {
-                            if ((r !== row || c !== col) && this.board[r][c] === val) {
-                                const cell = document.querySelector(`td[data-row="${r}"][data-col="${c}"]`);
-                                if (cell) cell.classList.add('conflict');
-                                const cur = document.querySelector(`td[data-row="${row}"][data-col="${col}"]`);
-                                if (cur) cur.classList.add('conflict');
-                            }
-                        }
-                    }
-                },
-
-                inputNumber(num) {
-                    if (!this.selected) {
-                        this.updateStatus("请先点击选择一个格子。");
-                        return;
-                    }
-                    const { row, col } = this.selected;
-                    if (this.initial[row][col]) return;
-
-                    if (this.isNotesMode) {
-                        if (this.board[row][col] !== 0) return;
-                        const noteSet = this.notes[row][col];
-                        if (noteSet.has(num)) {
-                            noteSet.delete(num);
-                        } else {
-                            noteSet.add(num);
-                        }
-                        this.renderBoard();
-                        this.selectCell(row, col);
-                    } else {
-                        this.board[row][col] = num;
-                        this.notes[row][col].clear();
-                        this.renderBoard();
-                        this.clearSelection();
-                        this.checkCompletion();
-                    }
-                },
-
-                deleteNumber() {
-                    if (!this.selected) return;
-                    const { row, col } = this.selected;
-                    if (this.initial[row][col]) return;
-
-                    if (this.isNotesMode) {
-                        this.notes[row][col].clear();
-                    } else {
-                        this.board[row][col] = 0;
-                    }
-                    this.renderBoard();
-                    this.clearSelection();
-                },
-
-                giveHint() {
-                    if (this.hintCount <= 0) {
-                        this.updateStatus('提示次数已用完');
-                        return;
-                    }
-                    if (!this.selected) {
-                        this.updateStatus("请先点击选择一个空格子！");
-                        return;
-                    }
-                    const { row, col } = this.selected;
-                    if (this.initial[row][col]) {
-                        this.updateStatus("这是题目自带的，不需要提示哦");
-                        return;
-                    }
-                    if (this.board[row][col] !== 0) {
-                        this.updateStatus("这里已经有数字啦");
-                        return;
-                    }
-
-                    const correctNumber = this.solution[row][col];
-                    this.board[row][col] = correctNumber;
-                    this.notes[row][col].clear();
-                    this.hintCount--;
-
-                    this.renderBoard();
-                    this.selectCell(row, col);
-                    this.updateHintButton();
-                    this.updateStatus(`提示：第${row+1}行第${col+1}列应该填入 ${correctNumber}`);
-                },
-
-                checkSolution() {
-                    let hasConflict = false;
-                    document.querySelectorAll('.conflict').forEach(el => el.classList.remove('conflict'));
-
-                    for (let r = 0; r < 9; r++) {
-                        for (let c = 0; c < 9; c++) {
-                            const val = this.board[r][c];
-                            if (val === 0) continue;
-
-                            for (let x = 0; x < 9; x++) {
-                                if (x !== c && this.board[r][x] === val) {
-                                    const cell = document.querySelector(`td[data-row="${r}"][data-col="${x}"]`);
-                                    if (cell) cell.classList.add('conflict');
-                                    const cur = document.querySelector(`td[data-row="${r}"][data-col="${c}"]`);
-                                    if (cur) cur.classList.add('conflict');
-                                    hasConflict = true;
-                                }
-                            }
-                            for (let y = 0; y < 9; y++) {
-                                if (y !== r && this.board[y][c] === val) {
-                                    const cell = document.querySelector(`td[data-row="${y}"][data-col="${c}"]`);
-                                    if (cell) cell.classList.add('conflict');
-                                    const cur = document.querySelector(`td[data-row="${r}"][data-col="${c}"]`);
-                                    if (cur) cur.classList.add('conflict');
-                                    hasConflict = true;
-                                }
-                            }
-                            const startRow = Math.floor(r / 3) * 3;
-                            const startCol = Math.floor(c / 3) * 3;
-                            for (let i = startRow; i < startRow + 3; i++) {
-                                for (let j = startCol; j < startCol + 3; j++) {
-                                    if ((i !== r || j !== c) && this.board[i][j] === val) {
-                                        const cell = document.querySelector(`td[data-row="${i}"][data-col="${j}"]`);
-                                        if (cell) cell.classList.add('conflict');
-                                        const cur = document.querySelector(`td[data-row="${r}"][data-col="${c}"]`);
-                                        if (cur) cur.classList.add('conflict');
-                                        hasConflict = true;
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if (hasConflict) {
-                        this.updateStatus("发现冲突！红色标记的格子有重复数字。");
-                    } else {
-                        let allFilled = true;
-                        for (let r = 0; r < 9; r++) {
-                            for (let c = 0; c < 9; c++) {
-                                if (this.board[r][c] === 0) {
-                                    allFilled = false;
-                                    break;
-                                }
-                            }
-                            if (!allFilled) break;
-                        }
-                        if (allFilled) {
-                            this.updateStatus("恭喜！答案完全正确！🎉");
-                        } else {
-                            this.updateStatus("当前没有冲突，继续加油！");
-                        }
-                    }
-                },
-
-                revealAnswer() {
-                    if (confirm("确定要显示完整答案吗？当前进度将被覆盖。")) {
-                        for (let r = 0; r < 9; r++) {
-                            for (let c = 0; c < 9; c++) {
-                                if (!this.initial[r][c]) {
-                                    this.board[r][c] = this.solution[r][c];
-                                    this.notes[r][c].clear();
-                                }
-                            }
-                        }
-                        this.renderBoard();
-                        this.clearSelection();
-                        this.updateStatus("已显示完整答案。您可以继续填写或点击「新游戏」开始新的挑战。");
-                    }
-                },
-
-                checkCompletion() {
-                    for (let r = 0; r < 9; r++) {
-                        for (let c = 0; c < 9; c++) {
-                            if (this.board[r][c] === 0) return;
-                        }
-                    }
-                    this.updateStatus("恭喜通关！🎉");
-                },
-
-                updateHintButton() {
-                    const btn = document.getElementById('hintBtn');
-                    btn.textContent = `提示 (剩余: ${this.hintCount})`;
-                },
-
-                bindEvents() {
-                    const self = this;
-
-                    document.getElementById('board').addEventListener('click', function(e) {
-                        const td = e.target.closest('td');
-                        if (!td) return;
-                        const row = parseInt(td.dataset.row);
-                        const col = parseInt(td.dataset.col);
-                        if (self.initial[row][col]) {
-                            self.updateStatus("这是初始数字，不能修改。");
-                            return;
-                        }
-                        self.selectCell(row, col);
-                    });
-
-                    document.querySelectorAll('.num-btn').forEach(btn => {
-                        btn.addEventListener('click', function() {
-                            const num = parseInt(this.dataset.num);
-                            self.inputNumber(num);
-                        });
-                    });
-
-                    document.getElementById('deleteBtn').addEventListener('click', function() {
-                        self.deleteNumber();
-                    });
-
-                    document.getElementById('notesToggle').addEventListener('change', function(e) {
-                        self.isNotesMode = e.target.checked;
-                        self.updateStatus(self.isNotesMode ? "已开启笔记模式" : "已关闭笔记模式");
-                    });
-
-                    document.getElementById('hintBtn').addEventListener('click', function() {
-                        self.giveHint();
-                    });
-
-                    document.getElementById('newGameBtn').addEventListener('click', function() {
-                        const diff = document.getElementById('difficulty').value;
-                        self.createEmptyBoard();
-                        self.generatePuzzle(diff);
-                        self.renderBoard();
-                        self.clearSelection();
-                        self.updateStatus(`新游戏已开始！难度：${diff === 'easy' ? '简单' : diff === 'medium' ? '中等' : '困难'}`);
-                    });
-
-                    document.getElementById('checkBtn').addEventListener('click', function() {
-                        self.checkSolution();
-                    });
-
-                    document.getElementById('answerBtn').addEventListener('click', function() {
-                        self.revealAnswer();
-                    });
-
-                    document.addEventListener('keydown', function(e) {
-                        if (e.key >= '1' && e.key <= '9') {
-                            self.inputNumber(parseInt(e.key));
-                        } else if (e.key === 'Backspace' || e.key === 'Delete') {
-                            self.deleteNumber();
-                        } else if (e.key.startsWith('Arrow') && self.selected) {
-                            let { row, col } = self.selected;
-                            if (e.key === 'ArrowUp' && row > 0) row--;
-                            else if (e.key === 'ArrowDown' && row < 8) row++;
-                            else if (e.key === 'ArrowLeft' && col > 0) col--;
-                            else if (e.key === 'ArrowRight' && col < 8) col++;
-                            else return;
-                            e.preventDefault();
-                            if (!self.initial[row][col]) {
-                                self.selectCell(row, col);
-                            }
-                        }
-                    });
-                },
-
-                updateStatus(msg) {
-                    document.getElementById('status').textContent = msg;
-                }
+        const Game = (function() {
+            // 配置
+            const DIFFICULTY_LEVELS = {
+                easy: { name: '简单', empty: 30 },
+                medium: { name: '中等', empty: 40 },
+                hard: { name: '困难', empty: 50 }
             };
 
-            document.addEventListener('DOMContentLoaded', function() {
-                Game.init();
-            });
+            // 状态
+            let board = [];
+            let solution = [];
+            let initial = [];
+            let notes = [];
+            let selected = null;
+            let currentDifficulty = 'medium';
+
+            // DOM 元素
+            const dom = {
+                board: document.getElementById('board'),
+                status: document.getElementById('status'),
+                notesToggle: document.getElementById('notesToggle'),
+                hintBtn: document.getElementById('hintBtn'),
+                checkBtn: document.getElementById('checkBtn'),
+                answerBtn: document.getElementById('answerBtn'),
+                newGameBtn: document.getElementById('newGameBtn'),
+                deleteBtn: document.getElementById('deleteBtn')
+            };
+
+            // 初始化
+            function init() {
+                bindEvents();
+                loadPuzzle(currentDifficulty);
+            }
+
+            function bindEvents() {
+                dom.board.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('cell')) {
+                        const row = parseInt(e.target.dataset.row);
+                        const col = parseInt(e.target.dataset.col);
+                        if (!initial[row][col]) {
+                            selectCell(row, col);
+                        }
+                    }
+                });
+
+                dom.hintBtn.addEventListener('click', giveHint);
+                dom.checkBtn.addEventListener('click', checkSolution);
+                dom.answerBtn.addEventListener('click', revealAnswer);
+                dom.newGameBtn.addEventListener('click', () => loadPuzzle(currentDifficulty));
+                dom.deleteBtn.addEventListener('click', deleteNumber);
+
+                document.querySelectorAll('.num-btn[data-num]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        if (selected) {
+                            inputNumber(parseInt(btn.dataset.num));
+                        }
+                    });
+                });
+
+                dom.notesToggle.addEventListener('change', (e) => {
+                    if (selected) selectCell(selected.row, selected.col); // 刷新显示
+                });
+
+                document.addEventListener('keydown', handleKeyPress);
+            }
+
+            function handleKeyPress(e) {
+                if (!selected) return;
+                if (e.key >= '1' && e.key <= '9') {
+                    inputNumber(parseInt(e.key));
+                } else if (e.key === 'Backspace' || e.key === 'Delete') {
+                    deleteNumber();
+                }
+            }
+
+            // 核心逻辑
+            function loadPuzzle(diff) {
+                const level = DIFFICULTY_LEVELS[diff];
+                generateFullBoard(solution);
+                board = solution.map(row => [...row]);
+                
+                initial = Array(9).fill().map(() => Array(9).fill(false));
+                let count = 0;
+                while (count < level.empty) {
+                    const r = Math.floor(Math.random() * 9);
+                    const c = Math.floor(Math.random() * 9);
+                    if (board[r][c] !== 0) {
+                        board[r][c] = 0;
+                        initial[r][c] = true;
+                        count++;
+                    }
+                }
+                
+                notes = Array(9).fill().map(() => Array(9).fill().map(() => new Set()));
+                selected = null;
+                renderBoard();
+                hideStatus();
+                updateHintButton();
+            }
+
+            function generateFullBoard(grid) {
+                for (let i = 0; i < 9; i++) grid[i] = Array(9).fill(0);
+                
+                function fill() {
+                    for (let r = 0; r < 9; r++) {
+                        for (let c = 0; c < 9; c++) {
+                            if (grid[r][c] === 0) {
+                                let nums = [1,2,3,4,5,6,7,8,9].sort(() => Math.random() - 0.5);
+                                for (let n of nums) {
+                                    if (isValidPlacement(grid, r, c, n)) {
+                                        grid[r][c] = n;
+                                        if (fill()) return true;
+                                        grid[r][c] = 0;
+                                    }
+                                }
+                                return false;
+                            }
+                        }
+                    }
+                    return true;
+                }
+                fill();
+            }
+            
+            function isValidPlacement(grid, r, c, n) {
+                for(let i=0; i<9; i++) {
+                    if(grid[r][i] === n || grid[i][c] === n) return false;
+                }
+                const br = Math.floor(r/3)*3, bc = Math.floor(c/3)*3;
+                for(let i=0; i<3; i++) {
+                    for(let j=0; j<3; j++) {
+                        if(grid[br+i][bc+j] === n) return false;
+                    }
+                }
+                return true;
+            }
+
+            function renderBoard() {
+                dom.board.innerHTML = '';
+                for (let r = 0; r < 9; r++) {
+                    for (let c = 0; c < 9; c++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'cell';
+                        cell.dataset.row = r;
+                        cell.dataset.col = c;
+                        
+                        if (initial[r][c]) cell.classList.add('initial');
+                        if (selected && selected.row === r && selected.col === c) cell.classList.add('selected');
+
+                        if (board[r][c] !== 0) {
+                            cell.textContent = board[r][c];
+                        } else if (dom.notesToggle.checked && notes[r][c].size > 0) {
+                            // 渲染笔记（小数字）
+                            const sorted = Array.from(notes[r][c]).sort();
+                            cell.textContent = sorted.join('');
+                            cell.style.fontSize = '0.6rem';
+                            cell.style.color = '#999';
+                        }
+                        dom.board.appendChild(cell);
+                    }
+                }
+            }
+
+            function selectCell(r, c) {
+                selected = { row: r, col: c };
+                renderBoard();
+            }
+
+            function inputNumber(num) {
+                if (!selected) return;
+                const { row, col } = selected;
+                if (initial[row][col]) return;
+
+                if (dom.notesToggle.checked) {
+                    if (notes[row][col].has(num)) {
+                        notes[row][col].delete(num);
+                    } else {
+                        notes[row][col].add(num);
+                    }
+                } else {
+                    board[row][col] = num;
+                    notes[row][col].clear();
+                }
+                renderBoard();
+            }
+
+            function deleteNumber() {
+                if (!selected) return;
+                const { row, col } = selected;
+                if (initial[row][col]) return;
+                board[row][col] = 0;
+                notes[row][col].clear();
+                renderBoard();
+            }
+
+            // UI 更新
+            function showStatus(msg) {
+                dom.status.textContent = msg;
+                dom.status.style.display = 'block';
+            }
+            
+            function hideStatus() {
+                dom.status.style.display = 'none';
+            }
+
+            // 功能按钮
+            function giveHint() {
+                if (!selected) return alert('请先选择一个格子');
+                const { row, col } = selected;
+                if (initial[row][col]) return;
+                
+                board[row][col] = solution[row][col];
+                notes[row][col].clear();
+                renderBoard();
+                checkSolution();
+            }
+
+            function checkSolution() {
+                hideStatus();
+                let hasError = false;
+                
+                for(let r=0; r<9; r++) {
+                    for(let c=0; c<9; c++) {
+                        if(board[r][c] !== 0 && board[r][c] !== solution[r][c]) {
+                            hasError = true;
+                            const cell = dom.board.querySelector(`.cell[data-row="${r}"][data-col="${c}"]`);
+                            if(cell) cell.classList.add('error');
+                        }
+                    }
+                }
+
+                if (hasError) {
+                    showStatus('发现错误！请检查红色标记的格子。');
+                } else {
+                    const isComplete = board.every((row, r) => 
+                        row.every((val, c) => val === solution[r][c])
+                    );
+                    
+                    if(isComplete) {
+                        showStatus('恭喜通关！');
+                    } else {
+                        showStatus('目前没有发现错误。');
+                    }
+                }
+            }
+
+            function revealAnswer() {
+                if(confirm('确定查看答案吗？当前进度将丢失。')) {
+                    board = solution.map(row => [...row]);
+                    notes = Array(9).fill().map(() => Array(9).fill().map(() => new Set()));
+                    renderBoard();
+                    hideStatus();
+                }
+            }
+
+            function updateHintButton() {
+                // 保留，可扩展
+            }
+
+            return { init };
         })();
+
+        document.addEventListener('DOMContentLoaded', () => Game.init());
     </script>
 </body>
 </html>
