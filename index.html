@@ -2,8 +2,14 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>数独小游戏 (手机版)</title>
+    <!-- PWA / 添加到主屏相关：让 iOS 以独立 App 形式打开，并适配刘海屏 -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="数独">
+    <meta name="theme-color" content="#1a73e8">
     <style>
         * {
             box-sizing: border-box;
@@ -20,6 +26,9 @@
             align-items: center;
             min-height: 100vh;
             padding: 10px;
+            /* 适配 iOS 安全区域（刘海 / 底部条） */
+            padding-top: env(safe-area-inset-top, 10px);
+            padding-bottom: env(safe-area-inset-bottom, 10px);
         }
 
         h1 {
@@ -347,12 +356,15 @@
             </div>
         </div>
 
-        <div class="footer-tip">提示：支持键盘数字键(1-9)和方向键移动</div>
+        <div class="footer-tip">进度已自动保存：关闭或切走后再打开，会从上次的位置继续。</div>
     </div>
 
     <script>
         (function() {
             'use strict';
+
+            // 本地存储键名（带版本号，便于未来升级数据结构时做兼容）
+            const STORAGE_KEY = 'sudoku_game_state_v1';
 
             const Game = {
                 board: [],
@@ -364,10 +376,16 @@
 
                 init() {
                     this.createEmptyBoard();
-                    this.generatePuzzle('medium');
+                    const restored = this.loadState();
                     this.renderBoard();
                     this.bindEvents();
-                    this.updateStatus("新游戏已开始！点击格子填入数字。");
+                    if (restored) {
+                        this.updateStatus("已恢复上次的游戏进度，继续加油！");
+                    } else {
+                        this.generatePuzzle('medium');
+                        this.renderBoard();
+                        this.updateStatus("新游戏已开始！点击格子填入数字。");
+                    }
                 },
 
                 createEmptyBoard() {
@@ -425,6 +443,58 @@
                     }
                 },
 
+                // 将当前游戏状态序列化并保存到 localStorage
+                saveState() {
+                    try {
+                        const data = {
+                            board: this.board,
+                            solution: this.solution,
+                            initial: this.initial,
+                            notes: this.notes.map(row => row.map(set => Array.from(set))),
+                            selected: this.selected,
+                            isNotesMode: this.isNotesMode,
+                            difficulty: (document.getElementById('difficulty') || {}).value || 'medium'
+                        };
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                    } catch (e) {
+                        // localStorage 不可用（如隐私模式）时静默忽略，不影响游戏进行
+                    }
+                },
+
+                // 从 localStorage 恢复游戏状态；成功返回 true，失败/无存档返回 false
+                loadState() {
+                    try {
+                        const raw = localStorage.getItem(STORAGE_KEY);
+                        if (!raw) return false;
+                        const data = JSON.parse(raw);
+                        if (!data || !Array.isArray(data.board) || !Array.isArray(data.solution) || !Array.isArray(data.initial)) {
+                            return false;
+                        }
+                        this.board = data.board;
+                        this.solution = data.solution;
+                        this.initial = data.initial;
+                        this.notes = (data.notes || []).map(row => (row || []).map(arr => new Set(arr || [])));
+                        this.selected = data.selected || null;
+                        this.isNotesMode = !!data.isNotesMode;
+                        if (data.difficulty) {
+                            const diffEl = document.getElementById('difficulty');
+                            if (diffEl) diffEl.value = data.difficulty;
+                        }
+                        const toggle = document.getElementById('notesToggle');
+                        if (toggle) toggle.checked = this.isNotesMode;
+                        return true;
+                    } catch (e) {
+                        return false;
+                    }
+                },
+
+                // 清空已保存的进度（点「新游戏」时调用，避免残留旧局）
+                clearSavedState() {
+                    try {
+                        localStorage.removeItem(STORAGE_KEY);
+                    } catch (e) {}
+                },
+
                 renderBoard() {
                     const boardEl = document.getElementById('board');
                     boardEl.innerHTML = '';
@@ -474,6 +544,7 @@
                     this.renderBoard();
                     this.validateConflicts(row, col);
                     this.updateStatus(`已选择第${row+1}行第${col+1}列`);
+                    this.saveState();
                 },
 
                 clearSelection() {
@@ -543,6 +614,7 @@
                         this.clearSelection();
                         this.checkCompletion();
                     }
+                    this.saveState();
                 },
 
                 deleteNumber() {
@@ -557,6 +629,7 @@
                     }
                     this.renderBoard();
                     this.clearSelection();
+                    this.saveState();
                 },
 
                 toggleNotesMode() {
@@ -564,6 +637,7 @@
                     const toggle = document.getElementById('notesToggle');
                     toggle.checked = this.isNotesMode;
                     this.updateStatus(this.isNotesMode ? "已开启笔记模式" : "已关闭笔记模式");
+                    this.saveState();
                 },
 
                 giveHint() {
@@ -589,6 +663,7 @@
                     this.selectCell(row, col);
 
                     this.updateStatus(`提示：第${row+1}行第${col+1}列应该填入 ${correctNumber}`);
+                    this.saveState();
                 },
 
                 checkSolution() {
@@ -668,6 +743,7 @@
                         this.renderBoard();
                         this.clearSelection();
                         this.updateStatus("已显示完整答案。您可以继续填写或点击「新游戏」开始新的挑战。");
+                        this.saveState();
                     }
                 },
 
@@ -698,15 +774,19 @@
                     document.getElementById('notesToggle').addEventListener('change', function(e) {
                         self.isNotesMode = e.target.checked;
                         self.updateStatus(self.isNotesMode ? "已开启笔记模式" : "已关闭笔记模式");
+                        self.saveState();
                     });
 
                     document.getElementById('newGameBtn').addEventListener('click', function() {
                         const diff = document.getElementById('difficulty').value;
+                        self.clearSavedState();
                         self.createEmptyBoard();
                         self.generatePuzzle(diff);
                         self.renderBoard();
                         self.clearSelection();
                         self.updateStatus(`新游戏已开始！难度：${diff === 'easy' ? '简单' : diff === 'medium' ? '中等' : '困难'}`);
+                        // 新开一局后立即存档，保证重新打开看到的是新题
+                        self.saveState();
                     });
 
                     document.getElementById('hintBtn').addEventListener('click', function() {
@@ -738,6 +818,14 @@
                                 self.selectCell(row, col);
                             }
                         }
+                    });
+
+                    // 在页面被切走 / 关闭时再兜底存一次，防止极端情况下漏存
+                    document.addEventListener('visibilitychange', function() {
+                        if (document.hidden) self.saveState();
+                    });
+                    window.addEventListener('pagehide', function() {
+                        self.saveState();
                     });
                 },
 
